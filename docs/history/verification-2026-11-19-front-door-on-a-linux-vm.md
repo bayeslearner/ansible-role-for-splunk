@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-19
 - **Code:** `099ea18` (`main`), a fresh clone from GitHub.
-- **Host:** a throwaway dev VM on the homelab's Proxmox node `pve-02`: Ubuntu 24.04, Docker 29.1.3, 4 cores, 8 GiB, 58 GB, made for this run with the owner's go-ahead ("Yes, run it") and deleted after it.
+- **Host:** a throwaway dev VM on the homelab's Proxmox node `pve-02`: Ubuntu 24.04, Docker 29.1.3, 4 cores, 8 GiB, 58 GB, made for this run with the owner's go-ahead ("Yes, run it"). Correction, 2026-11-20: the VM was not deleted after the run; it was found still running, with the `small` lab and its tunnel connector up, and was reset and deleted on 2026-11-20 at the owner's word.
 - **Second machine:** the work Mac, on the same LAN, with nothing of the lab installed; only `curl` and a browser.
 - **Topology:** `MOLECULE_ENV=small` (`splunk-license`, `splunkapp-prod01`, controller), `LAB_BIND_ADDRESS=0.0.0.0`.
 
