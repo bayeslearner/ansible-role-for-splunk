@@ -60,6 +60,9 @@ RUN mkdir -p /etc/nginx/sites-available /etc/nginx/sites-enabled && \
     listen 3000;\n\
     listen [::]:3000;\n\
     server_name _;\n\
+    # Redirect by path only, so the terminal stays on the host and port the visitor used\n\
+    # (the front door, a tunnel name), not this container port.\n\
+    absolute_redirect off;\n\
 \n\
     location /ttyd/ {\n\
         proxy_pass http://127.0.0.1:7681/;\n\

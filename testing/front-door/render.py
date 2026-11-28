@@ -89,7 +89,10 @@ def caddyfile(svcs, lab, domain, pw_hash):
             b += [f"\treverse_proxy {s['upstream']}"]
         else:
             b += [f"\treverse_proxy {s['upstream']} {{", "\t\theader_up -Authorization", "\t}"]
-        b += ["\thandle_errors {",
+        # Only an upstream that does not answer gets this page. Caught unscoped, the handler also
+        # replaced basic_auth's 401, so a browser on a LAN port showed this text and never asked
+        # for the password.
+        b += ["\thandle_errors 502 503 504 {",
               f"\t\trespond \"{s['name']} is not answering yet. Run `{s['stage']}` on the lab, "
               f"then reload this page.\" 503",
               "\t}"]

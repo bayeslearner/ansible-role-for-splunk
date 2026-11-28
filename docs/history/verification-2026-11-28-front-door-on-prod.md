@@ -1,0 +1,46 @@
+# Verification: the front door on `prod`, LAN path, and two faults it found
+
+- **Dates:** 2026-11-20 (build and LAN checks) and 2026-11-28 (recovery of the VM, second fault, re-checks).
+- **Code:** `2d74d18` (`main`) cloned from GitHub, plus the two fixes below, committed with this record.
+- **Host:** a throwaway dev VM on the homelab's `pve-02`: Ubuntu 24.04, Docker 29.1.3, 8 cores, 14 GiB configured, 80 GB disk, made with the owner's go-ahead. Raw logs: `testing/.runs/2026-11-20-prod/` on the VM (not committed).
+- **Second machine:** a Mac on the same LAN with nothing of the lab installed; `curl` only. A browser through the tunnel needs the owner's Access sign-in and was not done.
+- **Topology:** `MOLECULE_ENV=prod`, `LAB_BIND_ADDRESS=0.0.0.0`, `LAB_DOMAIN` set.
+
+## Build
+
+```bash
+task setup && MOLECULE_ENV=prod task workflow:quick && MOLECULE_ENV=prod task lab:open
+```
+
+All exit 0. `task setup` plus `workflow:quick` took 12 min 37 s with nothing emulated (21:18:53 to 21:31:30 UTC). day0 verify: "splunkapp-prod01, splunkapp-prod02 are Up peers of splunk-master" and "splunkshc-prod01, splunkshc-prod02 are Up members of the search head cluster". `lab:open`: 11 services on LAN ports 8100 to 8110, and `cloudflared` registered 4 tunnel connections.
+
+## LAN checks from the second machine (signed in as `ansible`)
+
+| Check | Result |
+|---|---|
+| Homepage `:8100` | 401 unsigned, 200 signed in |
+| Terminal `:8101/ttyd/`, websocket `/ttyd/ws` | 200; `101 Switching Protocols` |
+| Each Splunk Web, `:8103` to `:8110` | 303 to `/en-US/` on the same port |
+| Splunk sign-in through Caddy on `splunk-master` and both search head cluster members | `{"status":0}`, launcher 200 |
+| Gitea `:8102`: sign-in as the owner, owner page | 303 to `/` on the same port; the six app repositories listed |
+| Gitea clone URLs on a repository page | HTTP clone URL uses the visitor's address and port (no `ROOT_URL` change needed); the SSH clone URL reads `git@localhost:…`, and SSH is not on the front door |
+| Every public name, unsigned | 302 to the Access sign-in (11 of 11) |
+
+## Fault 1: the terminal link left the front door
+
+The homepage links the terminal service's `/`. The controller's nginx answered `return 301 /ttyd/` with an absolute `Location: http://<host>:3000/ttyd/`, the controller's own port: on the LAN that bypasses Caddy's sign-in, and through the tunnel it points at port 3000 of the public name, which nothing serves. Fixed in `testing/docker-images/ansible-controller/Dockerfile` with `absolute_redirect off;`. After rebuilding the controller image and `task infra:setup`: `Location: /ttyd/`, the redirect stays on `:8101`, the websocket still upgrades.
+
+## Fault 2: service ports never asked for the password
+
+Unsigned, every service port (`:8101` up) answered `503 Service Unavailable` with the text "… is not answering yet", while the homepage answered 401. The generated Caddyfile's unscoped `handle_errors` caught `basic_auth`'s own 401 as well as a dead upstream. A browser asks for a password only on a 401, and each LAN port is its own origin, so a visitor who signed in on the homepage and clicked any service got the 503 text and no prompt. The 2026-11-19 and 2026-11-20 checks passed only because `curl` sent the password up front. Fixed in `testing/front-door/render.py`: `handle_errors 502 503 504`. After `task lab:open`: every port answers 401 with `WWW-Authenticate` unsigned; signed in, the same results as the table above; with the Git server stopped, `:8102` shows "Git server is not answering yet …" with 503, and 200 again once it is started.
+
+## The VM between the two days
+
+Found 2026-11-28 unreachable. Proxmox's ballooning had shrunk the VM from 14 GiB to 5.6 GiB (its floor is a quarter of the configured size), below what `prod` takes at rest (6.0 to 6.6 GiB). The guest had 62 MiB free and 7.3 billion major page faults, the kernel logged out-of-memory reports, and on 2026-11-24 09:13 `systemd-networkd` timed out renewing the DHCP lease ("Could not set route: Connection timed out") and dropped `eth0`'s address. Recovery: balloon floor raised to the full 14 GiB (`qm set <vmid> --balloon 14336`), a reboot, then two containers (Caddy and the Git server) were running with no network attached and so no published ports; `docker network connect` restored them. After that: day0 verify passes with both clusters Up, the tunnel reconnects.
+
+Lesson for a lab VM: give `prod` a balloon floor at least its resting memory, or it degrades silently once the host reclaims memory.
+
+## Not covered
+
+- Through the tunnel after the Access sign-in (homepage, terminal, every Splunk Web, Git server): needs the owner (task 1.6).
+- Splunk Web sessions on the LAN path: with one cookie jar, signing in on `:8106` (`splunk-master`) removed the session on `:8109` (a search head); the two search head cluster members kept each other's. Splunk names its session cookie after the web port, `splunkd_8000` on every node, and cookies are scoped by host, not port. Seen with `curl`, not yet in a browser; through the tunnel each node has its own name.
