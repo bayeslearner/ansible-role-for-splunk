@@ -40,7 +40,18 @@ Found 2026-11-28 unreachable. Proxmox's ballooning had shrunk the VM from 14 GiB
 
 Lesson for a lab VM: give `prod` a balloon floor at least its resting memory, or it degrades silently once the host reclaims memory.
 
+## Through the tunnel, after the owner's Access sign-in (2026-11-28)
+
+In the desktop app's browser, with the owner's Access session:
+
+| Check | Result |
+|---|---|
+| `https://splunk-home.<domain>/` | the homepage: topology `prod`, the terminal, the Git server and nine Splunk nodes; every link is a public `https://splunk-<service>.<domain>/` name |
+| `https://splunk-terminal.<domain>/` | redirected to `/ttyd/` on the same name (fault 1's fix holds through the tunnel); ttyd answers 401 with `WWW-Authenticate: Basic realm="ttyd"`, its own password prompt |
+| `https://splunk-git.<domain>/` | Gitea's home page |
+| each of the eight Splunk Web names | redirected to `/en-US/account/login` on its own `https://` name; the Splunk sign-in page renders |
+
 ## Not covered
 
-- Through the tunnel after the Access sign-in (homepage, terminal, every Splunk Web, Git server): needs the owner (task 1.6).
+- Signing in behind the tunnel (ttyd, Splunk Web, Gitea): each asks for the lab's password, which an agent may not type into a public site; the owner does it (task 1.6).
 - Splunk Web sessions on the LAN path: with one cookie jar, signing in on `:8106` (`splunk-master`) removed the session on `:8109` (a search head); the two search head cluster members kept each other's. Splunk names its session cookie after the web port, `splunkd_8000` on every node, and cookies are scoped by host, not port. Seen with `curl`, not yet in a browser; through the tunnel each node has its own name.
