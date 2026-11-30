@@ -62,6 +62,7 @@ The owner, in an ordinary browser:
 | Service | Evidence |
 |---|---|
 | `splunk-master` as `admin` | audit log: login attempt succeeded, 03:25:03; web log: `/en-US/app/launcher/home` 200, 03:25:04 |
+| `splunkshc-prod01` as `admin`, with `splunk-master` still open | audit log: succeeded, 03:26:27; `/en-US/app/launcher/home` 200. After it, `splunk-master` still answered the page's background requests as `admin` with 200 (03:26:28, 03:26:43), and so did `splunkshc-prod01` (03:26:43): neither sign-in ended the other |
 | Gitea as `test` | `last_login_unix` 03:25:52 in its database; dashboard `GET /` 200; 6 repositories |
 
 ## Sign-in help on the homepage (2026-11-30 UTC)
@@ -70,5 +71,5 @@ At the owner's request the homepage names the user and the password for each ser
 
 ## Not covered
 
-- A second Splunk node signed in through the tunnel at the same time as the first, and the search head cluster's links between members there. As of 2026-11-30 03:26 UTC no node but `splunk-master` has logged a browser sign-in.
+- The search head cluster's links between members, through the tunnel. The other six Splunk Web names were opened to their sign-in page, not signed in to.
 - Splunk Web sessions on the LAN path: with one cookie jar, signing in on `:8106` (`splunk-master`) removed the session on `:8109` (a search head); the two search head cluster members kept each other's. Splunk names its session cookie after the web port, `splunkd_8000` on every node, and cookies are scoped by host, not port. Seen with `curl`, not yet in a browser; through the tunnel each node has its own name.

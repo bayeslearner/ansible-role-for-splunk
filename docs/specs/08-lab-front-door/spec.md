@@ -93,7 +93,7 @@ Task 1.4 decides whether guests get the controller's shell or a separate one, af
 - [ ] 1.5 Splunk Web (sign-in, and the search head cluster's links between members), Gitea and the terminal work behind Cloudflare then Caddy; record the settings each needed (Splunk's `tools.proxy` and `root_endpoint` or none, Gitea's `ROOT_URL`, cookie attributes)
   - Requirements: R1
   - 2026-11-19, `small` half: Splunk Web needed no setting behind Caddy (redirects follow the Host header; sign-in and the launcher work), and the terminal's websocket upgrades through it. Open: the search head cluster's links and Gitea, on `prod`.
-  - 2026-11-30: through the tunnel the owner signed in to the terminal, `splunk-master` and Gitea with no extra setting (`docs/history/verification-2026-11-28-front-door-on-prod.md`). Open: a search head cluster member signed in through the tunnel beside another node, and the links between members.
+  - 2026-11-30: through the tunnel the owner signed in to the terminal, `splunk-master`, `splunkshc-prod01` and Gitea with no extra setting, the two Splunk sessions live side by side (`docs/history/verification-2026-11-28-front-door-on-prod.md`). Open: the search head cluster's links between members.
 - [ ] 1.6 From a second machine with nothing installed: after sign-in, the homepage, the terminal, every Splunk Web and the Git server open by their URLs; once through the tunnel on the pve2 VM, once on the LAN without a tunnel. Record in `docs/history/`
   - Requirements: R1
   - Depends: 1.1–1.5
