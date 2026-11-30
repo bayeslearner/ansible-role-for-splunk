@@ -73,7 +73,20 @@ At the owner's request the homepage names the user and the password for each ser
 
 From the Mac, read-only. `ssh -N -L 18089:<splunkshc-prod01's address>:8089` to the lab host, then `https://127.0.0.1:18089` as `admin`: `server/info` answered (`splunkshc-prod01`, 9.4.2, search head cluster member) and `stats count by host` over `_internal` returned rows from both indexers and the search head. `DOCKER_HOST=ssh://<user>@<lab host> docker ps` listed the containers. 8089 itself is closed on the LAN. Seen on the way: that member reports the role `license_manager` because its `manager_uri` is the default `self`, as the topology intends (no licence file, so no node points at the licence manager: `hosts.yml` of `prod`). Each Splunk carries the 60-day download trial, installed 2026-11-20. The host's disk was 82% full (15 GB free).
 
+## Pictures, member links, and the end of the VM (2026-11-30 UTC)
+
+Signed in over SSH forwards to the Mac's own `localhost` (a script in a local Edge read the passwords itself). Nine pictures in `testing/.runs/2026-11-29-prod-screenshots/` (local, not committed) and the VM's raw logs in `testing/.runs/2026-11-20-prod/` (checksums equal to the VM's).
+
+| Page | What it showed |
+|---|---|
+| Indexer Clustering on `splunk-master` | all data searchable, search and replication factor met, two peers Up with 291 buckets each |
+| Search Head Clustering on `splunkshc-prod01` | `splunkshc-prod02` Captain, `splunkshc-prod01` Member, both Up; no link on the page names another node's address, so nothing for the front door to rewrite |
+| Search on `splunkshc-prod01` | `index=_internal` over 15 minutes charted from both indexers and the search head |
+| Terminal | ansible-core 2.21.6; ssh by name to the cluster manager, an indexer, a search head and the forwarder |
+
+The search head's yellow health icon was an IOWait threshold, back to green at 04:03:33. The VM was then deleted at the owner's word; the list of dev VMs no longer has it. The Cloudflare tunnel, its names and the Access application remain, with nothing behind them.
+
 ## Not covered
 
-- The search head cluster's links between members, through the tunnel. The other six Splunk Web names were opened to their sign-in page, not signed in to.
+- The search head cluster page through the tunnel (its markup was read over SSH, above). The other six Splunk Web names were opened to their sign-in page, not signed in to.
 - Splunk Web sessions on the LAN path: with one cookie jar, signing in on `:8106` (`splunk-master`) removed the session on `:8109` (a search head); the two search head cluster members kept each other's. Splunk names its session cookie after the web port, `splunkd_8000` on every node, and cookies are scoped by host, not port. Seen with `curl`, not yet in a browser; through the tunnel each node has its own name.
