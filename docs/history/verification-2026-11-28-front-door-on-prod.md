@@ -51,6 +51,10 @@ In the desktop app's browser, with the owner's Access session:
 | `https://splunk-git.<domain>/` | Gitea's home page |
 | each of the eight Splunk Web names | redirected to `/en-US/account/login` on its own `https://` name; the Splunk sign-in page renders |
 
+## The terminal in an embedded browser (2026-11-30 UTC)
+
+The owner opened the terminal's public name in the desktop app's browser pane and got a blank page. The controller's nginx log shows three requests from that pane after the Access sign-in (03:19 UTC), each answered 401 and none carrying a user: the pane has no HTTP password box, so it shows the empty 401 body. The path itself works. Opened in Edge on the same Mac (03:20 UTC), the request also reached the terminal and got the 401; whether the owner then signed in is not recorded here. `testing/README.md` now says to open the terminal in an ordinary browser.
+
 ## Not covered
 
 - Signing in behind the tunnel (ttyd, Splunk Web, Gitea): each asks for the lab's password, which an agent may not type into a public site; the owner does it (task 1.6).
