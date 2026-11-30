@@ -58,17 +58,19 @@ def services(groups):
         {"key": "home", "name": "Lab homepage", "upstream": None, "what": "This page."},
         {"key": "terminal", "name": "Lab terminal", "upstream": "ansible-controller:3000",
          "what": "A shell as ansible on the controller: run the role, ssh to any node by name.",
-         "stage": "task infra:setup", "keep_auth": True},
+         "stage": "task infra:setup", "keep_auth": True,
+         "login": "ansible, with the terminal password"},
     ]
     if groups.get("git_server"):
         out.append({"key": "git", "name": "Git server", "upstream": "git-server:8929",
                     "what": "Gitea with one repository per app the topology deploys.",
-                    "stage": "task infra:setup"})
+                    "stage": "task infra:setup", "login": "test, with the Splunk password"})
     for host in sorted(groups.get("full", ())):
         roles = [w for g, w in ROLE_WORDS.items() if host in groups.get(g, ())]
         out.append({"key": host, "name": host, "upstream": f"{host}:8000",
                     "what": "Splunk Web: " + (", ".join(roles) or "Splunk Enterprise"),
-                    "stage": "task day0:converge", "splunk": True})
+                    "stage": "task day0:converge", "splunk": True,
+                    "login": "admin, with the Splunk password"})
     return out
 
 
@@ -109,7 +111,8 @@ def caddyfile(svcs, lab, domain, pw_hash):
 def homepage(svcs, lab, domain, env):
     def card(s):
         return (f'<a class="card" data-svc="{s["key"]}"><div class="name">{s["name"]}</div>'
-                f'<div class="what">{s["what"]}</div></a>')
+                f'<div class="what">{s["what"]}</div>'
+                f'<div class="login">Sign in as {s["login"]}</div></a>')
 
     start = "\n".join(card(s) for s in svcs if s["key"] in ("terminal", "git"))
     nodes = "\n".join(card(s) for s in svcs if s.get("splunk"))
@@ -138,13 +141,18 @@ HTML = """<!doctype html>
   a.card:hover {{ border-color: var(--accent); }}
   .name {{ font-weight: 600; font-size: 17px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
   .what {{ color: var(--quiet); font-size: 14px; margin: 4px 0 0; }}
+  .login {{ font-size: 13px; margin: 8px 0 0; }}
+  dl {{ margin: 0; }}
+  dt {{ font-weight: 600; margin-top: 12px; }}
+  dd {{ margin: 2px 0 0; color: var(--quiet); }}
+  pre {{ margin: 6px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }}
   footer {{ margin-top: 40px; color: var(--quiet); font-size: 13px; }}
 </style>
 </head>
 <body>
 <main>
   <h1>Splunk lab {lab}</h1>
-  <p class="lead">Topology <code>{env}</code>: Splunk nodes built by ansible-role-for-splunk, each a container on the lab's own network. Open a node's Splunk Web below (user <code>admin</code>, the lab's generated password), or use the terminal to run the role.</p>
+  <p class="lead">Topology <code>{env}</code>: Splunk nodes built by ansible-role-for-splunk, each a container on the lab's own network. Open a node's Splunk Web below, or use the terminal to run the role.</p>
   <h2>Start here</h2>
   <div class="grid">
 {start}
@@ -153,6 +161,16 @@ HTML = """<!doctype html>
   <div class="grid">
 {nodes}
   </div>
+  <h2>Signing in</h2>
+  <p>The lab has two generated passwords. This page does not hold them: its operator reads them on the lab's host, in the checkout's <code>testing</code> directory. If you are a visitor, ask the operator.</p>
+  <dl>
+    <dt>Terminal password</dt>
+    <dd>For the terminal, and for every page of this lab opened on the LAN, as <code>ansible</code>.<pre>cat .secrets/ansible_password</pre></dd>
+    <dt>Splunk password</dt>
+    <dd>For Splunk Web as <code>admin</code>, and for the Git server as <code>test</code>.<pre>grep splunk_admin_password .secrets/inventory/group_vars/all.yml</pre></dd>
+    <dt>If the terminal opens as a blank page</dt>
+    <dd>It asks for its password through the browser's own password box, which a browser embedded in another app may not have. Open it in Chrome, Edge, Firefox or Safari.</dd>
+  </dl>
   <footer>A node that is not built yet answers with the lab stage to run. Written by <code>task lab:open</code>.</footer>
 </main>
 <script>
