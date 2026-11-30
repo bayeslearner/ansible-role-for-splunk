@@ -53,9 +53,9 @@ In the desktop app's browser, with the owner's Access session:
 
 ## The terminal in an embedded browser (2026-11-30 UTC)
 
-The owner opened the terminal's public name in the desktop app's browser pane and got a blank page. The controller's nginx log shows three requests from that pane after the Access sign-in (03:19 UTC), each answered 401 and none carrying a user: the pane has no HTTP password box, so it shows the empty 401 body. The path itself works. Opened in Edge on the same Mac (03:20 UTC), the request also reached the terminal and got the 401; whether the owner then signed in is not recorded here. `testing/README.md` now says to open the terminal in an ordinary browser.
+The owner opened the terminal's public name in the desktop app's browser pane and got a blank page. The controller's nginx log shows three requests from that pane after the Access sign-in (03:19 UTC), each answered 401 and none carrying a user: the pane has no HTTP password box, so it shows the empty 401 body. The path itself works. In Edge on the same Mac the owner signed in through the tunnel as `ansible`: at 03:21 UTC the log shows `/ttyd/` 200 and `/ttyd/token` 200 for that user, and the controller has a `bash` running as `ansible` on `pts/0`, 3 seconds old. (An earlier try as `admin`, 03:20 UTC, was refused with 401.) `testing/README.md` now says to open the terminal in an ordinary browser.
 
 ## Not covered
 
-- Signing in behind the tunnel (ttyd, Splunk Web, Gitea): each asks for the lab's password, which an agent may not type into a public site; the owner does it (task 1.6).
+- Signing in behind the tunnel to Splunk Web and Gitea (the terminal is done, above): each asks for the lab's password, which an agent may not type into a public site; the owner does it (task 1.6).
 - Splunk Web sessions on the LAN path: with one cookie jar, signing in on `:8106` (`splunk-master`) removed the session on `:8109` (a search head); the two search head cluster members kept each other's. Splunk names its session cookie after the web port, `splunkd_8000` on every node, and cookies are scoped by host, not port. Seen with `curl`, not yet in a browser; through the tunnel each node has its own name.
