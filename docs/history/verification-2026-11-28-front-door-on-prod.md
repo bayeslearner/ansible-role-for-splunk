@@ -55,6 +55,10 @@ In the desktop app's browser, with the owner's Access session:
 
 The owner opened the terminal's public name in the desktop app's browser pane and got a blank page. The controller's nginx log shows three requests from that pane after the Access sign-in (03:19 UTC), each answered 401 and none carrying a user: the pane has no HTTP password box, so it shows the empty 401 body. The path itself works. In Edge on the same Mac the owner signed in through the tunnel as `ansible`: at 03:21 UTC the log shows `/ttyd/` 200 and `/ttyd/token` 200 for that user, and the controller has a `bash` running as `ansible` on `pts/0`, 3 seconds old. (An earlier try as `admin`, 03:20 UTC, was refused with 401.) `testing/README.md` now says to open the terminal in an ordinary browser.
 
+## Sign-in help on the homepage (2026-11-30 UTC)
+
+At the owner's request the homepage names the user and the password for each service, and where the operator reads the two passwords; it does not hold them. The VM's checkout was fast-forwarded to `272e9b5` and `task lab:open` re-run: the tunnel registered 4 connections, and the public homepage shows a sign-in line on all ten services and the "Signing in" section.
+
 ## Not covered
 
 - Signing in behind the tunnel to Splunk Web and Gitea (the terminal is done, above): each asks for the lab's password, which an agent may not type into a public site; the owner does it (task 1.6).
