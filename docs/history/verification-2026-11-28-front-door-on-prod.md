@@ -69,6 +69,10 @@ The owner, in an ordinary browser:
 
 At the owner's request the homepage names the user and the password for each service, and where the operator reads the two passwords; it does not hold them. The VM's checkout was fast-forwarded to `272e9b5` and `task lab:open` re-run: the tunnel registered 4 connections, and the public homepage shows a sign-in line on all ten services and the "Signing in" section.
 
+## Reaching the lab from a workstation (2026-11-30 UTC)
+
+From the Mac, read-only. `ssh -N -L 18089:<splunkshc-prod01's address>:8089` to the lab host, then `https://127.0.0.1:18089` as `admin`: `server/info` answered (`splunkshc-prod01`, 9.4.2, search head cluster member) and `stats count by host` over `_internal` returned rows from both indexers and the search head. `DOCKER_HOST=ssh://<user>@<lab host> docker ps` listed the containers. 8089 itself is closed on the LAN. Seen on the way: that member reports the roles `license_manager` and `indexer`; whether it uses the topology's licence manager was not checked. Each Splunk carries the 60-day download trial, installed 2026-11-20. The host's disk was 82% full (15 GB free).
+
 ## Not covered
 
 - The search head cluster's links between members, through the tunnel. The other six Splunk Web names were opened to their sign-in page, not signed in to.
