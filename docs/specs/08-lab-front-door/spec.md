@@ -100,9 +100,26 @@ Task 1.4 decides whether guests get the controller's shell or a separate one, af
 - [ ] 1.7 `testing/README.md` section and the `lab-front-door` row of the feature matrix brought up to what 1.6 showed
   - Requirements: R1
 
+- [ ] 2. Findings of the review of 2026-11-20 (at `2d74d18`), adopted when spec 05 closed
+  - [ ] 2.1 F1 (HIGH): no lab secret is readable from the host's process list. ttyd holds `ansible:<password>` on its command line for as long as it runs, and that password is root on the lab: move the check to nginx (`auth_basic_user_file`) and start ttyd without `-c`; give `caddy hash-password` the password on stdin and `cloudflared` its token from a file. The Gitea and Splunk calls that pass a password on argv: fix, or record as transient
+  - [ ] 2.2 F4: a running lab is the authority for its topology; `lab:open`, `day0:*`, `day1:*` and `infra:destroy` fail when `MOLECULE_ENV` is set and differs
+  - [ ] 2.3 F5: `lab:open` probes the whole block of ports it will publish before it removes a running front door; the README states how far apart two offsets must be, and "so two shared labs on one engine do not collide" above is corrected
+  - [ ] 2.4 F6: `LAB_NAME=splunk` is refused, since it shares the unnamed lab's front door, token and names
+  - [ ] 2.5 F7: `infra:test` closes the front door and refuses to start over a kept lab; the README says it begins by destroying
+  - [ ]* 2.6 F8: prepare restarts ttyd when its password changed
+  - [ ]* 2.7 F9: a missing `id_rsa.pub` is recreated
+  - [ ]* 2.8 F10: the tunnel starts only with both a token and `LAB_DOMAIN`
+  - [ ]* 2.9 F11: `diag:terminal` and `lab:ports` probe `LAB_BIND_ADDRESS`
+  - [ ]* 2.10 F12: paths with a space or parenthesis work
+  - [ ]* 2.11 F13: infra create can rerun from `runner:shell` on a live lab
+  - [ ]* 2.12 F14: `lab:close` or `reset` removes `.build/front-door/<lab>/`, and its files belong to the operator
+  - [ ]* 2.13 The review's doc-against-code disagreements, about a dozen, corrected in the docs that can still change
+  - F3 (the terminal card's redirect) was fixed in `7aaf1ed`; F2 is `09-pre-production-host` 1.1. The findings are from reading code; none but F3 has been reproduced.
+
 ## Log
 - 2026-11-18: Created DRAFT from spec 05's group 7, R11 and design section, moved whole at the owner's request. Numbered 08 so it runs before the DRAFT `10-day-2-operations`; the owner may reorder. Depends on 05 closing.
 - 2026-11-19: Set ACTIVE ahead of spec 05's task 3.9 at the owner's word: access comes before the lab is deployed to the pre-production host. `depends_on: [05]` removed; 3.9 now waits on this spec. 1.1 and 1.2 done and the LAN sign-in of 1.4 built, shown with a `small` lab's infra on the work Mac (`docs/history/verification-2026-11-19-front-door-lan.md`). Next: 1.5 and 1.6 on a pve-02 VM with Splunk installed, and the tunnel (1.3), whose Cloudflare tunnel and Access application are lab work for the homelab's manager session.
 - 2026-11-19: on a pve-02 VM with `small` built, the LAN front door worked from the work Mac (homepage, terminal and its websocket, Splunk sign-in on both nodes through Caddy). The tunnel and Access application were created by this session, not by the homelab's manager session, on the owner's word; `lab:open` connected it and every public name sits behind Access (`docs/history/verification-2026-11-19-front-door-on-a-linux-vm.md`). README section added (1.7, in part).
 - 2026-11-20 and 2026-11-28: `prod` behind the front door on a pve-02 VM (`docs/history/verification-2026-11-28-front-door-on-prod.md`). Gitea needed no setting behind Caddy; Splunk sign-in works on the cluster manager and both search head cluster members. Two faults found and fixed: the terminal's redirect named the controller's own port (nginx `absolute_redirect off`), and every service port answered 503 instead of 401, so a browser never asked for the password (`handle_errors 502 503 504`). Still open: the tunnel half after the Access sign-in (1.5, 1.6), and Splunk session cookies clashing between nodes on the LAN path.
 - 2026-11-30: the owner signed in through the tunnel to the terminal, two Splunk nodes and Gitea; 1.5 done. 1.6's checks are recorded; it is marked when 1.4 is decided, since it depends on it. The homepage now says how to sign in (1.2). The VM was deleted at the owner's word after pictures and logs were copied. Open: 1.4 (which terminal guests get), 1.7 (README on the LAN cookie clash).
+- 2026-12-01: Group 2 adopted from the review of 2026-11-20 as spec 05 closed, because findings live in the ACTIVE spec. 2.1 comes before any run on a shared host.

@@ -1,13 +1,13 @@
 ---
 spec_id: 05-molecule-virtual-lab
-status: ACTIVE
-closed_as: null
+status: CLOSED
+closed_as: FORK-FORWARD
 since: 2026-11-02
-until: null
+until: 2026-12-01
 epic: testing
 features: [lab-setup, lab-topologies, lab-infra, lab-day0-install, lab-day1-ops, lab-controller, lab-web-terminal, lab-git-server, lab-cleanup]
 supersedes: []
-superseded_by: null
+superseded_by: 09-pre-production-host
 depends_on: []
 anchors: []
 ---
