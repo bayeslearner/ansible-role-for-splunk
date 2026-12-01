@@ -23,7 +23,7 @@
    "file": "cf83d2e2-f62d",
    "body": "9d3d8c65-8e26",
    "order": "a1",
-   "source": "hand-written review of spec 05, awaiting sign-off"
+   "source": "hand-written review of spec 05 at 3dcd265; marked out of date 2026-12-01, when spec 05 closed"
   },
   "board-steering": {
    "file": "1949b036-63c5",
@@ -35,7 +35,7 @@
    "file": "52d5082c-de21",
    "body": "d2ca679c-c284",
    "order": "a5",
-   "hash": "eccabd7c94f51ff1"
+   "hash": "d157a2c0d2497476"
   },
   "spec-05-molecule-virtual-lab": {
    "file": "10f94370-fb98",
@@ -47,7 +47,7 @@
   "spec-10-day-2-operations": {
    "file": "76d62475-9c3e",
    "body": "b3e53317-112c",
-   "order": "b03",
+   "order": "b04",
    "subtab_of": "52d5082c-de21",
    "hash": "b8d7b5840a42ddc6"
   },
@@ -75,6 +75,13 @@
    "order": "b02",
    "subtab_of": "52d5082c-de21",
    "hash": "a6a0af56887a07f1"
+  },
+  "spec-09-pre-production-host": {
+   "file": "0c32105a-535a",
+   "body": "295ca42f-607e",
+   "order": "b03",
+   "subtab_of": "52d5082c-de21",
+   "hash": "e1da39017a25df68"
   }
  }
 }

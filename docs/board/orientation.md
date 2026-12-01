@@ -42,7 +42,7 @@ The fork exists to turn the upstream role's Molecule harness into a virtual lab:
 
 ## Next
 
-- **Needs you:** two questions (the Needs you panel above, `docs/decisions/2026-11-18-03-host-name-and-site-names.md`) and the sign-off on the review (the "Review of spec 05" tab).
-- **Done since the last redraw:** the facts of each lab host are recorded, and `small` passed end to end on a Linux Docker VM on `pve-02` (3.1, 3.2). The front door the owner's other labs use moved to its own DRAFT spec, 08, so spec 05 can close without it.
+- **Needs you:** two questions (the Needs you panel above, `docs/decisions/2026-11-18-03-host-name-and-site-names.md`); the host-name one holds up showing the lab.
+- **Done since the last redraw:** `prod` behind the front door, on the LAN and through the tunnel; spec 05 closed, with its leftover in spec 09.
 - **Then:** spec 08's open tasks (2.1 first); then the pre-production host (spec 09) or day 2 operations (spec 10), whichever you can open first.
-- **After spec 05:** spec 08, the lab's front door; spec 10, day 2 operations, which can now use the Git server's repositories.
+- **Day 2 operations** (spec 10) can use the Git server's repositories.

@@ -16,6 +16,7 @@ Supersedes the "Open" and "Next action" parts of `handoff-2026-11-18-spec-05-aft
 | 08 1.4, the terminal guests get | a decision file: the controller's shell as built, or a separate one |
 | 08 1.7, README on the LAN session clash | nothing |
 | 08 group 2, the review's findings; 2.1 (a password visible in the process list) first | nothing to write; a lab run to verify, on an engine that is not shared |
+| Board doc: the timeline picture and the Steering, Spec 05, Spec 08 and Worknotes tabs, and the HTML Board, were not redrawn at the close | a full reseed (`CLAUDE.md`, The board) |
 
 ## Next action
 
